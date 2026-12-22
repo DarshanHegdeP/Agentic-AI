@@ -1,0 +1,24 @@
+[project]
+name = "agentic-ai"
+version = "0.1.0"
+description = "Agentic AI experiments and chatbot workflows"
+readme = "README.md"
+authors = [
+    { name = "DarshanHegdeP", email = "darshanhegde1403@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "ipykernel>=7.4.0",
+    "langchain>=1.7.1",
+    "langchain-groq>=1.2.1",
+    "langgraph>=1.3.5",
+    "langsmith>=0.18.2",
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+agentic-ai = "agentic_ai:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
