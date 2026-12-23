@@ -1,0 +1,9 @@
+Deep Learning Introduction
+
+Deep learning is a subset of machine learning that uses artificial neural networks with multiple layers.
+
+Applications:
+- Image recognition
+- Natural language processing
+- Speech recognition
+- Autonomous vehicles
