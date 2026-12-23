@@ -1,11 +1,12 @@
 # Agentic AI
 
-This repository is a Python 3.14 workspace for learning and experimenting with LangGraph, LangChain, Groq, Tavily, Jupyter notebooks, and Model Context Protocol (MCP) servers.
+This repository is a Python 3.14 workspace for learning and experimenting with LangGraph, LangChain, Groq, Tavily, Jupyter notebooks, Model Context Protocol (MCP) servers, and Retrieval-Augmented Generation (RAG) with FAISS and ChromaDB.
 
 ## Projects
 
 - [Basic ChatBot](./Basic%20ChatBot/README.md) — LangGraph chatbot, tool-calling, ReAct, memory, streaming, and human-in-the-loop notebooks.
 - [MCP Demo](./MCP%20Demo/README.md) — LangChain/Groq agent using separate Math and Weather MCP servers.
+- [Traditional RAG](./Traditional%20RAG/README.md) — Two-stage RAG pipeline with multi-format document ingestion, chunking, SentenceTransformers embeddings, FAISS/ChromaDB vector stores, and Groq-powered `RAGSearch` summarization.
 - [`agentic_ai` package](./src/agentic_ai/README.md) — Minimal package with the `agentic-ai` console command.
 
 ## Prerequisites
@@ -156,6 +157,14 @@ uv add -r requirements.txt
 cd ..
 ```
 
+The Traditional RAG requirements file can be imported similarly:
+
+```bash
+cd 'Traditional RAG'
+uv add -r requirements.txt
+cd ..
+```
+
 Do not run `uv add -r requirements.txt` repeatedly in an established project unless you intend to reconcile those dependencies. After adding or changing dependencies, refresh the lockfile and environment:
 
 ```bash
@@ -180,7 +189,7 @@ TAVILY_API_KEY=your_tavily_api_key
 
 The `.env` file is ignored by Git. Do not commit API keys or secrets.
 
-Projects may load this file automatically with `python-dotenv`. The MCP Demo requires `GROQ_API_KEY`; the Basic ChatBot notebooks require `GROQ_API_KEY` and `TAVILY_API_KEY` for web search.
+Projects may load this file automatically with `python-dotenv`. The MCP Demo requires `GROQ_API_KEY`; the Basic ChatBot notebooks require `GROQ_API_KEY` and `TAVILY_API_KEY` for web search. In Traditional RAG, `app.py` and `query.py` use local `all-MiniLM-L6-v2` embeddings with no LLM API key, while `python -m src.search` (`RAGSearch`) requires `GROQ_API_KEY`.
 
 ## Jupyter setup
 
@@ -232,6 +241,10 @@ Follow [Basic ChatBot/README.md](./Basic%20ChatBot/README.md) for notebook-speci
 ### MCP Demo
 
 Follow [MCP Demo/README.md](./MCP%20Demo/README.md) for starting the Weather server and running the client.
+
+### Traditional RAG
+
+Follow [Traditional RAG/README.md](./Traditional%20RAG/README.md) for building the FAISS vector store, running similarity retrieval (`query.py`), and running full Groq-backed RAG summarization (`python -m src.search`).
 
 ## Dependency management
 
