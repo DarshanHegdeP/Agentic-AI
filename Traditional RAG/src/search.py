@@ -36,16 +36,48 @@ class RAGSearch:
             raise ValueError(
                 "GROQ_API_KEY is not set. Add it to your .env file or environment."
             )
+        print("[DEBUG] Initializing Groq...", flush=True)
 
-        self.llm = ChatGroq(groq_api_key=groq_api_key, model_name=llm_model)
+        self.llm = ChatGroq(
+            groq_api_key=groq_api_key,
+            model_name=llm_model,
+            timeout=30,
+            max_retries=0
+        )        
+        print("[DEBUG] Groq initialized!", flush=True)
+
         print(f"[INFO] Groq LLM initialized: {llm_model}")
 
+
     def search_and_summarize(self, query: str, top_k: int = 5) -> str:
-        """Retrieve top_k chunks for query and generate a grounded summary."""
+        """Retrieve top_k chunks from FAISS and summarize them with Groq."""
+
+        print(f"\n[DEBUG] User Query: {query}", flush=True)
+
+        print("[DEBUG] Starting retrieval...", flush=True)
         results = self.vectorstore.query(query, top_k=top_k)
-        texts = [
-            r["metadata"].get("text", "") for r in results if r["metadata"]
-        ]
+        print("[DEBUG] Retrieval completed!", flush=True)
+
+        texts = []
+
+        print("\n========== RETRIEVED CHUNKS ==========")
+
+        for i, result in enumerate(results, start=1):
+            metadata = result["metadata"]
+
+            if not metadata:
+                continue
+
+            chunk_text = metadata.get("text", "")
+            texts.append(chunk_text)
+
+            print(f"\n[CHUNK {i}]")
+            print(f"FAISS Index: {result['index']}")
+            print(f"Distance: {result['distance']:.4f}")
+            print("Content:")
+            print(chunk_text)
+            print("-" * 60)
+
         context = "\n\n".join(texts)
 
         if not context:
@@ -56,7 +88,21 @@ class RAGSearch:
             f"Context:\n{context}\n\n"
             "Summary:"
         )
+
+        print("\n[DEBUG] Sending the above retrieved chunks to Groq...", flush=True)
+
+        import time
+        start = time.time()
+
         response = self.llm.invoke([prompt])
+
+        print(
+            f"[DEBUG] Groq response time: {time.time() - start:.2f} seconds",
+            flush=True
+        )
+
+        print("[DEBUG] Groq response received!", flush=True)
+
         return response.content
 
 
