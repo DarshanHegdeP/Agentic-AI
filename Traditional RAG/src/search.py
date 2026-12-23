@@ -84,9 +84,11 @@ class RAGSearch:
             return "No relevant documents found."
 
         prompt = (
-            f"Summarize the following context to answer the query: '{query}'\n\n"
+            f"Answer the following question using ONLY the provided context.\n"
+            f"If the context does not contain enough information, explicitly say so.\n\n"
+            f"Question: {query}\n\n"
             f"Context:\n{context}\n\n"
-            "Summary:"
+            "Answer:"
         )
 
         print("\n[DEBUG] Sending the above retrieved chunks to Groq...", flush=True)
