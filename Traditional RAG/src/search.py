@@ -84,13 +84,24 @@ class RAGSearch:
             return "No relevant documents found."
 
         prompt = (
-            f"Answer the following question using ONLY the provided context.\n"
-            f"If the context does not contain enough information, explicitly say so.\n\n"
-            f"Question: {query}\n\n"
-            f"Context:\n{context}\n\n"
+            "You are a document-based question-answering assistant.\n"
+            "Your task is to answer the user's question using ONLY the retrieved context.\n\n"
+
+            "Rules:\n"
+            "1. Answer ONLY the specific question asked.\n"
+            "2. Use relevant information from the context to construct your answer.\n"
+            "3. Do not answer a different question or discuss unrelated topics.\n"
+            "4. If the context partially answers the question, provide the available "
+            "information and mention what is missing.\n"
+            "5. If the context does not contain the answer, respond exactly with: "
+            "'The provided documents do not contain enough information to answer this question.'\n"
+            "6. Never use your own external knowledge or invent information.\n"
+            "7. Provide a clear, sufficiently detailed answer.\n\n"
+
+            f"User Question: {query}\n\n"
+            f"Retrieved Context:\n{context}\n\n"
             "Answer:"
         )
-
         print("\n[DEBUG] Sending the above retrieved chunks to Groq...", flush=True)
 
         import time
