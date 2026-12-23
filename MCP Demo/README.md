@@ -87,3 +87,29 @@ The project is covered by the root `pyproject.toml`. Its MCP-specific dependenci
 - `python-dotenv`
 
 The MCP folder also contains `requirements.txt` with a smaller dependency list.
+
+## Flow diagram
+
+```mermaid
+flowchart LR
+    Client["client.py (MultiServerMCPClient)"]
+    Math["Math Server.py (stdio): add, multiply"]
+    Weather["Weather.py (streamable_http, :8000): get_weather"]
+    Agent["LangChain Agent (create_agent)"]
+    LLM["Groq LLM (openai/gpt-oss-120b)"]
+    Q1["Query 1: (3+5) x 12"]
+    Q2["Query 2: weather in London"]
+    Out["Print math_response & weather_response"]
+
+    Client -->|"stdio subprocess"| Math
+    Client -->|"http://localhost:8000/mcp"| Weather
+    Math -->|"tools"| Client
+    Weather -->|"tools"| Client
+    Client -->|"get_tools()"| Agent
+    LLM --> Agent
+    Q1 --> Agent
+    Q2 --> Agent
+    Agent <-->|"tool calls & results"| Math
+    Agent <-->|"tool calls & results"| Weather
+    Agent --> Out
+```

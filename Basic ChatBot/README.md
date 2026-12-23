@@ -69,3 +69,43 @@ The notebooks use `groq:openai/gpt-oss-20b`.
 Run the request cell first. The graph pauses when it reaches the `human_assistance` tool.
 
 Then run the resume cell. It uses `Command(resume={"data": ...})` and the same `thread_id` so the conversation continues from the interrupted checkpoint.
+
+## Flow diagrams
+
+### `Basic ChatBot.ipynb`
+
+```mermaid
+flowchart TD
+    subgraph Basic["1. Basic Chatbot"]
+        BStart([START]) --> BNode["LLMChatbot (groq:openai/gpt-oss-20b)"] --> BEnd([END])
+    end
+
+    subgraph ToolsReAct["2. Tool-Calling & ReAct Agent (with MemorySaver)"]
+        TStart([START]) --> TLLM["tool_calling_llm"]
+        TLLM --> TCond{"tools_condition"}
+        TCond -->|"tool call"| TTools["ToolNode (TavilySearch, multiply)"]
+        TTools -->|"ReAct loop (tool-only stops at END)"| TLLM
+        TCond -->|"final response"| TEnd([END])
+        TMem[("MemorySaver (thread_id)")] -.-> TLLM
+    end
+
+    subgraph Stream["3. Streaming (Superbot)"]
+        SStart([START]) --> SNode["Superbot (updates / values stream)"] --> SEnd([END])
+        SMem[("MemorySaver (thread_id)")] -.-> SNode
+    end
+```
+
+### `Human In The Loop.ipynb`
+
+```mermaid
+flowchart TD
+    Start([START]) --> Chatbot["chatbot (groq:openai/gpt-oss-20b)"]
+    Chatbot --> Cond{"tools_condition"}
+    Cond -->|"no tool call"| End([END])
+    Cond -->|"tool call"| Tools["ToolNode (TavilySearch, human_assistance)"]
+    Tools -->|"human_assistance"| Interrupt["interrupt(query) - pauses execution"]
+    Interrupt -->|"Command(resume={data: ...}) with same thread_id"| Tools
+    Tools --> Chatbot
+    Memory[("MemorySaver (thread_id checkpoint)")] -.-> Chatbot
+    Memory -.-> Interrupt
+```
